@@ -1,0 +1,17 @@
+{% extends "tasks/base.html" %}
+{% block title %}Tasks{% endblock %}
+{% block content %}
+<h1>Tasks</h1>
+<ul>
+  {% for task in tasks %}
+    <li>
+      <a href="{% url 'tasks:detail' task.pk %}" {% if task.completed %}class="done"{% endif %}>{{ task.title }}</a>
+      &ndash; {% if task.completed %}Completed{% else %}Not completed{% endif %}
+      | <a href="{% url 'tasks:update' task.pk %}">Edit</a>
+      | <a href="{% url 'tasks:delete' task.pk %}">Delete</a>
+    </li>
+  {% empty %}
+    <li>No tasks yet. <a href="{% url 'tasks:create' %}">Add your first task</a>.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

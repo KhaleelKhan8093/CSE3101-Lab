@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Todo{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    nav a { margin-right: 1rem; }
+    a { color: #087f5b; }
+    li { padding: .4rem 0; }
+    .done { text-decoration: line-through; color: #777; }
+    input[type=text], textarea { width: 100%; box-sizing: border-box; padding: .4rem; }
+    .errorlist { color: #c92a2a; }
+    button { padding: .4rem 1rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <nav><a href="{% url 'tasks:list' %}">All tasks</a><a href="{% url 'tasks:create' %}">New task</a></nav>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>
