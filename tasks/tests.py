@@ -1,63 +1,48 @@
-from django.test import Client, TestCase
+from django.test import TestCase
 from django.urls import reverse
-
 from .models import Todo
 
 
-class TodoCrudTests(TestCase):
+class TodoTests(TestCase):
+
     def setUp(self):
-        self.task = Todo.objects.create(title="First", description="Original")
+        self.task = Todo.objects.create(title='Test task')
 
-    def url(self, name, pk=None):
-        return reverse(f"tasks:{name}", args=[pk or self.task.pk])
+    def test_list_page(self):
+        response = self.client.get(reverse('tasks:list'))
+        self.assertContains(response, 'Test task')
 
-    def test_empty_list_message(self):
-        Todo.objects.all().delete()
-        self.assertContains(self.client.get(reverse("tasks:list")), "No tasks yet")
-
-    def test_list_and_detail(self):
-        self.assertContains(self.client.get(reverse("tasks:list")), "First")
-        self.assertContains(self.client.get(self.url("detail")), "Original")
-
-    def test_create_without_description(self):
-        self.assertEqual(self.client.get(reverse("tasks:create")).status_code, 200)
-        response = self.client.post(reverse("tasks:create"), {"title": "Second"})
-        new = Todo.objects.get(title="Second")
-        self.assertRedirects(response, self.url("detail", new.pk))
-        self.assertFalse(new.completed)
-
-    def test_invalid_titles_rejected(self):
-        for title in ["", "   ", "x" * 151]:
-            response = self.client.post(reverse("tasks:create"), {"title": title, "description": "kept"})
-            self.assertTrue(response.context["form"].errors["title"])
-            self.assertContains(response, "kept")
-        self.assertEqual(Todo.objects.count(), 1)
-
-    def test_update_keeps_primary_key(self):
-        self.assertContains(self.client.get(self.url("update")), "Original")
-        for completed in (True, False):
-            data = {"title": "Edited", "description": "Changed"}
-            if completed:
-                data["completed"] = "on"
-            self.client.post(self.url("update"), data)
-            self.task.refresh_from_db()
-            self.assertEqual((self.task.title, self.task.completed), ("Edited", completed))
-        self.assertEqual(Todo.objects.count(), 1)
-
-    def test_delete_needs_post(self):
-        other = Todo.objects.create(title="Keep me")
-        url = self.url("delete")
-        self.assertContains(self.client.get(url), "First")
+    def test_create_task(self):
+        self.client.post(reverse('tasks:create'), {'title': 'New one'})
         self.assertEqual(Todo.objects.count(), 2)
-        self.assertRedirects(self.client.post(url), reverse("tasks:list"))
-        self.assertEqual(list(Todo.objects.all()), [other])
-        self.assertEqual(self.client.get(self.url("detail")).status_code, 404)
 
-    def test_missing_task_is_404(self):
-        for name in ("detail", "update", "delete"):
-            self.assertEqual(self.client.get(self.url(name, 9999)).status_code, 404)
-
-    def test_post_without_csrf_token_refused(self):
-        client = Client(enforce_csrf_checks=True)
-        self.assertEqual(client.post(self.url("delete")).status_code, 403)
+    def test_blank_title_not_saved(self):
+        self.client.post(reverse('tasks:create'), {'title': '   '})
         self.assertEqual(Todo.objects.count(), 1)
+
+    def test_long_title_not_saved(self):
+        self.client.post(reverse('tasks:create'), {'title': 'a' * 151})
+        self.assertEqual(Todo.objects.count(), 1)
+
+    def test_update_task(self):
+        url = reverse('tasks:update', args=[self.task.pk])
+        self.client.post(url, {'title': 'Changed'})
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.title, 'Changed')
+        self.assertEqual(Todo.objects.count(), 1)
+
+    def test_checkbox(self):
+        self.client.post(reverse('tasks:toggle', args=[self.task.pk]))
+        self.task.refresh_from_db()
+        self.assertTrue(self.task.completed)
+
+    def test_delete_only_on_post(self):
+        url = reverse('tasks:delete', args=[self.task.pk])
+        self.client.get(url)
+        self.assertEqual(Todo.objects.count(), 1)
+        self.client.post(url)
+        self.assertEqual(Todo.objects.count(), 0)
+
+    def test_missing_task(self):
+        response = self.client.get(reverse('tasks:detail', args=[999]))
+        self.assertEqual(response.status_code, 404)

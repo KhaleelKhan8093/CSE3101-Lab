@@ -8,8 +8,8 @@ class Todo(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        # Newest first; the id breaks ties so the order is always stable.
-        ordering = ["-created_at", "-id"]
+        # newest tasks show first
+        ordering = ['-created_at', '-id']
 
     def __str__(self):
         return self.title

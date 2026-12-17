@@ -1,11 +1,12 @@
-{% extends "tasks/base.html" %}
-{% block title %}{% if task %}Edit task{% else %}New task{% endif %}{% endblock %}
+{% extends 'tasks/base.html' %}
+
 {% block content %}
-<h1>{% if task %}Edit: {{ task.title }}{% else %}New task{% endif %}</h1>
-<form method="post" novalidate>
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Save</button>
-  <a href="{% if task %}{% url 'tasks:detail' task.pk %}{% else %}{% url 'tasks:list' %}{% endif %}">Cancel</a>
+<h1>{% if task %}Edit Task{% else %}New Task{% endif %}</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn">Save</button>
+    <a href="{% url 'tasks:list' %}">Cancel</a>
 </form>
 {% endblock %}

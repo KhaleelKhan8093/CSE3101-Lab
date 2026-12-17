@@ -1,9 +1,13 @@
-{% extends "tasks/base.html" %}
-{% block title %}{{ task.title }}{% endblock %}
+{% extends 'tasks/base.html' %}
+
 {% block content %}
 <h1>{{ task.title }}</h1>
-{% if task.description %}{{ task.description|linebreaks }}{% else %}<p><em>No description.</em></p>{% endif %}
+
+<p>{{ task.description|default:"No description." }}</p>
 <p>Status: {% if task.completed %}Completed{% else %}Not completed{% endif %}</p>
 <p>Created: {{ task.created_at }}</p>
-<p><a href="{% url 'tasks:update' task.pk %}">Edit</a> | <a href="{% url 'tasks:delete' task.pk %}">Delete</a> | <a href="{% url 'tasks:list' %}">Back to list</a></p>
+
+<a href="{% url 'tasks:update' task.pk %}">Edit</a>
+<a href="{% url 'tasks:delete' task.pk %}">Delete</a>
+<a href="{% url 'tasks:list' %}">Back</a>
 {% endblock %}

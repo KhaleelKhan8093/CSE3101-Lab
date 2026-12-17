@@ -23,5 +23,3 @@ A database-driven Todo app built with Django and PostgreSQL.
        python manage.py runserver
 
 Open http://127.0.0.1:8000/tasks/. Run the tests with `python manage.py test`.
-
-`CREATEDB` is only needed so that the tests can create a temporary database.

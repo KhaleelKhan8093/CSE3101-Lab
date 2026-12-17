@@ -1,17 +1,27 @@
-{% extends "tasks/base.html" %}
-{% block title %}Tasks{% endblock %}
+{% extends 'tasks/base.html' %}
+
 {% block content %}
-<h1>Tasks</h1>
+<h1>My Tasks</h1>
+
 <ul>
-  {% for task in tasks %}
+    {% for task in tasks %}
     <li>
-      <a href="{% url 'tasks:detail' task.pk %}" {% if task.completed %}class="done"{% endif %}>{{ task.title }}</a>
-      &ndash; {% if task.completed %}Completed{% else %}Not completed{% endif %}
-      | <a href="{% url 'tasks:update' task.pk %}">Edit</a>
-      | <a href="{% url 'tasks:delete' task.pk %}">Delete</a>
+        <form method="post" action="{% url 'tasks:toggle' task.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="checkbox" title="Mark complete / incomplete">
+                {% if task.completed %}&#9745;{% else %}&#9744;{% endif %}
+            </button>
+        </form>
+
+        <a href="{% url 'tasks:detail' task.pk %}" {% if task.completed %}class="done"{% endif %}>{{ task.title }}</a>
+        <span class="date">
+            ({% if task.completed %}Completed{% else %}Not completed{% endif %}, {{ task.created_at|date:"j M Y" }})
+        </span>
+        <a href="{% url 'tasks:update' task.pk %}">Edit</a>
+        <a href="{% url 'tasks:delete' task.pk %}">Delete</a>
     </li>
-  {% empty %}
-    <li>No tasks yet. <a href="{% url 'tasks:create' %}">Add your first task</a>.</li>
-  {% endfor %}
+    {% empty %}
+    <li>No tasks yet.</li>
+    {% endfor %}
 </ul>
 {% endblock %}
